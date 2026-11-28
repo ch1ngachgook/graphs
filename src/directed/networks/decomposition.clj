@@ -57,9 +57,6 @@
               (recur (conj vertices next-v)))))))))
 
 (defn decompose-flow
-  "Раскладывает поток на элементарные потоки.
-  Возвращает набор пар, каждая из которых содержит элементарный путь
-  и константное значение элементарного потока на этом пути."
   [network flow]
   {:pre [(f/positive-flow? network flow)]}
   (loop [remaining-flow flow
@@ -67,7 +64,7 @@
     (if (f/zero-flow? network remaining-flow)
       elements
       (let [path (find-positive-elementary-path network remaining-flow)
-            value (apply min (map remaining-flow [r/arcs path]))
+            value (apply min (map remaining-flow (r/arcs path)))
             path-flow (elementary-path-flow value path)]
         (assert (f/positive-flow? network path-flow))
         (recur (f/subtract-flow remaining-flow path-flow)

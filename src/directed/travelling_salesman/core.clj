@@ -11,23 +11,24 @@
   {:post [(hamiltonian-cycle? graph %)]}
   (loop [best-length ##Inf
          best-cycle nil
-         nodes #{(???)}]
+         nodes  #{(n/all-cycles-node graph)}]
     (let [nodes-to-consider (set/select #(< (n/lower-bound %) best-length) nodes)]
-      (if (???)
+      (if (empty? nodes-to-consider)
         best-cycle
-        (let [node (???)
-              remaining-nodes (???)]
+        (let [node (apply min-key n/lower-bound nodes-to-consider)
+              remaining-nodes (disj nodes node)]
           (if (n/leaf? node)
-            (let [new-cycle (???)
-                  new-length (???)]
+            (let [new-cycle (n/get-cycle node)
+                  new-length (n/lower-bound node)]
               (assert (= new-length (n/lower-bound node)))
               (if (< new-length best-length)
-                (recur (???)
-                       (???)
+                (recur new-length
+                       new-cycle
                        remaining-nodes)
-                (recur (???)
-                       (???)
+                (recur best-length
+                       best-cycle
                        remaining-nodes)))
             (recur best-length
                    best-cycle
-                   (???))))))))
+                   (into remaining-nodes
+                         (n/branch-on-highest-penalty-arc node)))))))))
