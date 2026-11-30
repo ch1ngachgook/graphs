@@ -19,7 +19,7 @@
           {:vertices      (vec vertices)
            :forward-arcs  #{}
            :backward-arcs #{}}
-          pro(map vector
+          (map vector
                (consecutive-pairs vertices)
                arcs)))
 
