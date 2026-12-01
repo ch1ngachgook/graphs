@@ -1,5 +1,5 @@
 (ns directed.networks.max-flow
-  (:require [directed.arc :refer [from to]]
+  (:require [directed.arc :refer [from other-end to]]
             [directed.networks.capacity :refer [arc-capacity feasible-flow?]]
             [directed.networks.chain :as c]
             [directed.networks.flow :as f]
