@@ -38,4 +38,5 @@
   "Проверяет, что поток является допустимым."
   [network f]
   {:pre [(flow? network f)]}
-  (???))
+  (every? #(<= 0 (f % ) (arc-capacity network %))
+          (arcs network)))
