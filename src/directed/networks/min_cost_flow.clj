@@ -18,18 +18,18 @@
   Возвращает nil, если такого цикла нет."
   [network]
   (let [wg (network->weighted-graph network)
-        paths (???)]
+        paths (all-shortest-paths-floyd wg)]
     (first (for [v (n/vertices network)
-                 :let [path (???)]
-                 :when (???)]
+                 :let [path (paths [v v])]
+                 :when (and path (neg? (route-unit-cost network path)))]
              path))))
 
 (defn find-min-cost-path
   "Находит в сети путь из источника в сток с минимальной удельной стоимостью."
   [network]
   (let [wg (network->weighted-graph network)
-        paths (???)]
-    (???)))
+        paths (all-shortest-paths-floyd wg)]
+    (paths [(n/source network) (n/target network)])))
 
 (defn path->elementary-chain
   "Строит по данному пути элементарную цепь."
@@ -37,7 +37,9 @@
   {:pre  (r/path? path)
    :post [(elementary-chain? network %)]}
   (make-elementary-chain (r/vertices path)
-                         (map (fn [a] (???))
+                         (map (fn [a] (if (contains-arc? network a)
+                                        a
+                                        (reverse-arc a)))
                               (r/arcs path))))
 
 (defn find-min-cost-flow-busaker-gowen
@@ -47,10 +49,13 @@
   [network value]
   {:pre [(nil? (find-negative-cost-cycle network))]}
   (loop [f (constantly 0)]
-    (if (???)
+    (if (>= (f/flow-value network f) value)
       f
       (let [rn (residual-network network f)
-            path (???)]
+            path (find-min-cost-path rn)]
         (if (nil? path)
-          nil
-          (???))))))
+          (when (infinite? value) f)
+          (let [chain (path->elementary-chain network path)
+                delta (min (c/augmenting-value network chain f)
+                           (- value (f/flow-value network f)))]
+            (recur (f/add-flow f (c/elementary-chain-flow delta chain)))))))))
