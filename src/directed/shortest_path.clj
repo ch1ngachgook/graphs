@@ -59,15 +59,13 @@
   {:pre  [(g/contains-vertex? graph start) (g/contains-vertex? graph end)]
    :post [(path-from-to? graph start end %)]}
   (loop [path-map {start (path-info 0 nil)}
-         unmarked-vs (set (g/vertices graph))]
-    (if (every? (fn [u] (= ##Inf (distance path-map u))) unmarked-vs)
-      (error "There is no path from start to end")
-      (let [marked-v (apply min-key (fn [u] (distance path-map u)) unmarked-vs)
-            updates (update-distances graph path-map marked-v
-                                      (neighbours graph marked-v))
-            updated-vs (set (map first updates))
-            next-unmarked-vs (set/union (disj unmarked-vs marked-v) updated-vs)]
-        (if (empty? next-unmarked-vs)
-          (backtrack-path start end path-map)
-          (recur (into path-map updates)
-                 next-unmarked-vs))))))
+         frontier #{start}]
+    (if (empty? frontier)
+      (if (contains? path-map end)
+        (backtrack-path start end path-map)
+        (error "There is no path from start to end"))
+      (let [v (apply min-key (fn [u] (distance path-map u)) frontier)
+            updates (update-distances graph path-map v (neighbours graph v))
+            next-frontier (into (disj frontier v) (map first updates))]
+        (recur (into path-map updates)
+               next-frontier)))))
