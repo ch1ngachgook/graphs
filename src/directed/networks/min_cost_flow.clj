@@ -49,7 +49,7 @@
   [network value]
   {:pre [(nil? (find-negative-cost-cycle network))]}
   (loop [f (constantly 0)]
-    (if (>= (f/flow-value network f) value)
+    (if (= (f/flow-value network f) value)
       f
       (let [rn (residual-network network f)
             path (find-min-cost-path rn)]
