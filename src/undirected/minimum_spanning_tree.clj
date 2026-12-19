@@ -46,7 +46,7 @@
          remaining-edges (sort-by (weights graph) (g/edges graph))]
     (if (edge-count-tree? g)
       (make-weighted-graph g (weights graph))
-      (let [next-edge (first (filter #(not (edge-creates-cycle? g %))
-                                     remaining-edges))]
+      (let [[next-edge & rest-edges]
+            (drop-while #(edge-creates-cycle? g %) remaining-edges)]
         (recur (g/add-edge g next-edge)
                (remove #{next-edge} remaining-edges))))))

@@ -54,27 +54,30 @@
 (defn residual-network
   "Возвращает граф модифицированных стоимостей."
   [network flow]
-  (let [arc-map (into {}
-                      (mapcat
-                        (fn [arc]
-                          (let [arc-flow (flow arc)
-                                c (arc-capacity network arc)
-                                d (arc-unit-cost network arc)]
-                            (cond
-                              (zero? arc-flow)
-                              [[arc {:capacity  c
-                                     :unit-cost d}]]
+  (let [arc-map (->> (n/arcs network)
+                     (mapcat
+                       (fn [arc]
+                         (let [arc-flow (flow arc)
+                               c (arc-capacity network arc)
+                               d (arc-unit-cost network arc)]
+                           (cond
+                             (zero? arc-flow)
+                             [[arc {:capacity  c
+                                    :unit-cost d}]]
 
-                              (= arc-flow c)
-                              [[(reverse-arc arc) {:capacity  c
-                                                   :unit-cost (- d)}]]
+                             (= arc-flow c)
+                             [[(reverse-arc arc) {:capacity  c
+                                                  :unit-cost (- d)}]]
 
-                              (< 0 arc-flow c)
-                              [[arc {:capacity  (- c arc-flow)
-                                     :unit-cost d}]
-                               [(reverse-arc arc) {:capacity  arc-flow
-                                                   :unit-cost (- d)}]])))
-                        (n/arcs network)))
+                             (< 0 arc-flow c)
+                             [[arc {:capacity  (- c arc-flow)
+                                    :unit-cost d}]
+                              [(reverse-arc arc) {:capacity  arc-flow
+                                                  :unit-cost (- d)}]]))))
+                     (remove (fn [[_ info]] (zero? (:capacity info))))
+                     (reduce (fn [m [a info]]
+                               (update m a #(if % (min-key :unit-cost % info) info)))
+                             {}))
         capacity (update-vals arc-map :capacity)
         unit-cost (update-vals arc-map :unit-cost)
         net (make-network (n/source network)
